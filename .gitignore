@@ -1,0 +1,10 @@
+config/stack.env
+**/secrets/
+**/state/
+**/logs/
+__pycache__/
+*.pyc
+architecture/dist/
+.DS_Store
+.idea/
+docs/inventory.local.md

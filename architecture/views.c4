@@ -1,0 +1,72 @@
+views {
+  view index {
+    title 'Landscape: Rakazo + Paperclip dev stack'
+    include *
+    autoLayout TopBottom
+  }
+  view rakazo of rakazo {
+    title 'Rakazo bots and Team Computer'
+    include *
+    autoLayout LeftRight
+  }
+  view devserver of devserver {
+    title 'Dev server containers'
+    include *
+    autoLayout TopBottom
+  }
+  view paperclip of devserver.paperclip {
+    title 'Paperclip AI internals'
+    include *
+  }
+  view repowise of devserver.repowise {
+    title 'Repowise: MCP, CLI, hooks, UI'
+    include *
+  }
+  view zeroToken {
+    title 'Zero-token automation (tagged)'
+    include element.tag = #zeroToken, owner
+    include -> element.tag = #zeroToken ->
+  }
+
+  dynamic view delegate {
+    title 'Flow: bot delegates work to a Paperclip agent'
+    owner -> rakazo.chief 'request in chat'
+    rakazo.chief -> rakazo.teamComputer 'pc.py create (issue + assignee)'
+    rakazo.teamComputer.pcclient -> devserver.paperclip 'POST issue, wakeup agent'
+    devserver.paperclip.heartbeat -> devserver.agents 'heartbeat run'
+    devserver.agy -> devserver.repowise.rwmcp 'understand code'
+    devserver.agents -> devserver.repos 'branch, commit, PR'
+    devserver.agents -> devserver.paperclip 'comment + done/blocked'
+    rakazo.routines -> rakazo.teamComputer.pcclient 'quiet watch detects change'
+    rakazo.statusbot -> owner 'short result'
+  }
+
+  dynamic view prReview {
+    title 'Flow: local PR review + merge'
+    devserver.agents -> devserver.repos 'open PR to dev'
+    devserver.devauto -> github 'pr-review job sees new head'
+    devserver.devauto -> devserver.repowise 'risk + security check + impacted tests'
+    devserver.devauto -> github 'marked PR comment'
+    devserver.devauto -> devserver.paperclip.routinesPc 'review issue for CTO/QA'
+    devserver.paperclip.heartbeat -> devserver.agents 'reviewer approves'
+    devserver.devauto -> github 'sweep auto-merges approved + green'
+  }
+
+  dynamic view release {
+    title 'Flow: release'
+    owner -> rakazo.chief 'release now (confirmed)'
+    rakazo.teamComputer.pcclient -> devserver.paperclip 'issue for DevOps'
+    devserver.paperclip.heartbeat -> devserver.agents 'DevOps run'
+    devserver.agents -> devserver.repos 'merge done branches into dev'
+    devserver.repos -> github 'push dev'
+    github -> devserver.runner 'CI'
+    devserver.agents -> devserver.toolchain 'build + sign'
+    devserver.toolchain -> stores 'upload'
+    devserver.agents -> devserver.paperclip 'per-repo summary'
+  }
+
+  deployment view deploy {
+    title 'Where everything runs'
+    include *
+  }
+}

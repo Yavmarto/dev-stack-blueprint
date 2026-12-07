@@ -1,0 +1,10 @@
+#!/bin/bash
+# Usage: pcapi METHOD PATH [json-body]  — authenticated Paperclip board API call (token never printed)
+BASE="${PAPERCLIP_API_BASE:-http://127.0.0.1:3100}"
+TOK=$(python3 -c "import json,os,sys;print(json.load(open(os.path.expanduser('~/.paperclip/auth.json')))['credentials'][sys.argv[1]]['token'])" "$BASE")
+M="$1"; P="$2"; shift 2
+if [ -n "$1" ]; then
+  curl -sS -m 30 -X "$M" -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' --data "$1" "$BASE$P"
+else
+  curl -sS -m 30 -X "$M" -H "Authorization: Bearer $TOK" "$BASE$P"
+fi

@@ -1,0 +1,153 @@
+model {
+  owner = actor 'Owner / Developer' {
+    description 'Chats with Rakazo bots from phone or laptop; approves releases, store uploads and instruction changes'
+  }
+
+  github = external 'GitHub' {
+    description 'Repos, PRs, Actions CI (self-hosted runner on the dev server)'
+  }
+  stores = external 'App stores' {
+    description 'Release targets: package/container registries, deploy hosts, app stores'
+  }
+  llm = external 'Model providers' {
+    #ai
+    description 'Google Antigravity models (Gemini) for Paperclip agents; Claude for Rakazo bots'
+  }
+  tailnet = external 'Tailscale tailnet' {
+    description 'Private network + MagicDNS + HTTPS (tailscale serve); nothing is public'
+  }
+  agcloud = external 'antigravity.google.com' {
+    #remote
+    description 'Antigravity Remote Control web UI (drives agy sessions on the dev server)'
+  }
+
+  rakazo = system 'Rakazo' {
+    #ai
+    description 'Bot platform: chat-facing bots, each with memory, routines and a Linux Team Computer'
+    chief = container 'Chief bot' {
+      description 'Status reports, delegates work as Paperclip issues, quiet watches, release orchestration'
+    }
+    statusbot = container 'Status bot' {
+      description 'Owns the zero-token automation (launchd gates), digests and alerts'
+    }
+    projectbot = container 'Project bot(s)' {
+      description 'One per project: merges PRs, resolves conflicts, runs builds'
+    }
+    otherbots = container 'Helper bots' {
+      description 'e.g. Store-credentials guide writer'
+    }
+    teamComputer = container 'Team Computer' {
+      description 'Debian container per space: Chromium (Paperclip session), shell, pc.py client'
+      pcclient = component 'pc.py' {
+        description 'Board-API client: status, create issue, show, state, attachments'
+      }
+    }
+    routines = container 'Routines & watches' {
+      #zeroToken
+      description 'Quiet command watches (pc.py state KEY) wake a bot only on change; inbound webhooks for alerts'
+    }
+    connector = container 'User-computer connector' {
+      description 'user_computer_shell / observe / act on the dev server (only during chat turns)'
+    }
+  }
+
+  devserver = system 'Dev server (always-on Mac)' {
+    description 'Apple Silicon Mac: repos, language toolchains, signing keys, CI runner'
+
+    paperclip = container 'Paperclip AI' {
+      #ai
+      description 'Agent company OS: companies, projects, issues, agents, routines, heartbeats. Port 3100, embedded Postgres'
+      pcdb = component 'Postgres' {
+        description 'Issues, comments, runs, attachments metadata'
+      }
+      heartbeat = component 'Heartbeat scheduler' {
+        description 'Wakes agents on assignment, wakeup API, routines and webhooks'
+      }
+      routinesPc = component 'Paperclip routines' {
+        description 'Webhook-triggered agent routines (PM digest, gates, security sweep)'
+      }
+    }
+    agents = container 'Paperclip agents' {
+      #ai
+      description 'CEO, CTO, PM, Engineer, Junior Engineer, QA, Security, DevOps, Designer, Researcher, CMO (antigravity_local adapter)'
+    }
+    agy = container 'Antigravity CLI (agy)' {
+      #ai
+      description 'Agent runtime executed per heartbeat; MCP servers in ~/.gemini/antigravity-cli/mcp; Remote Control daemon'
+    }
+    repowise = container 'Repowise' {
+      description 'Codebase intelligence index per repo + workspace; MCP (agents), CLI (bots/scripts), web UI :7338, git hooks'
+      rwmcp = component 'repowise mcp' {
+        description 'get_answer, search_codebase, get_context, get_why, blast radius...'
+      }
+      rwhooks = component 'git hooks' {
+        description 'post-commit index sync; pre-commit security check (blocks high+)'
+      }
+      rwui = component 'repowise serve' {
+        description 'Web UI on 127.0.0.1:7337/7338 behind tailscale serve'
+      }
+    }
+    likec4 = container 'LikeC4' {
+      description 'Architecture-as-code: .c4 models -> diagrams, static site, Mermaid/PlantUML/D2/JSON exports'
+    }
+    devauto = container 'devauto (launchd automation)' {
+      #zeroToken
+      description 'Deterministic Python jobs: watchdog, sweep, pr-review, presync, gates, nightly QA/build, advisory, snapshot, weekly audit'
+    }
+    runner = container 'GitHub Actions runner' {
+      #zeroToken
+      description 'Self-hosted runner for CI, builds and scheduled scans'
+    }
+    repos = store 'Project repos + worktrees' {
+      description 'One git repo per project; agents work in per-issue worktrees/branches off dev'
+    }
+    toolchain = container 'Build toolchain' {
+      description 'Language toolchains, build/release scripts, gitleaks, trivy'
+    }
+  }
+
+  // people & chat
+  owner -> rakazo.chief 'asks for status, releases, setup changes'
+  owner -> rakazo.statusbot 'automation requests'
+  owner -> rakazo.projectbot 'project work'
+  owner -> agcloud 'remote agy sessions'
+  rakazo.statusbot -> owner 'digests + instant alerts'
+
+  // rakazo -> dev server
+  rakazo.teamComputer.pcclient -> devserver.paperclip 'board API over tailnet (session cookie)'
+  rakazo.chief -> rakazo.teamComputer 'runs pc.py'
+  rakazo.routines -[async]-> rakazo.teamComputer.pcclient 'quiet watch: pc.py state KEY'
+  rakazo.chief -> rakazo.connector 'shell on the Mac (chat turns only)'
+  rakazo.connector -> devserver.repowise 'repowise ask/search/context/risk (CLI)'
+  rakazo.connector -> devserver.likec4 'likec4 validate/export'
+  rakazo.connector -> devserver.devauto 'build / test automation'
+  rakazo -> tailnet 'reaches the dev server'
+  rakazo -> llm 'Claude'
+
+  // paperclip internals
+  devserver.paperclip.heartbeat -> devserver.agents 'wake on issue / routine'
+  devserver.agents -> devserver.agy 'runs as'
+  devserver.agy -> llm 'Gemini models'
+  devserver.agy -> devserver.repowise.rwmcp 'MCP tools (code questions first)'
+  devserver.agents -> devserver.repos 'edit in worktrees, commit, open PRs'
+  devserver.agents -> devserver.paperclip 'comments, status, attachments'
+  devserver.agents -> devserver.toolchain 'build, test, screenshots, upload'
+  devserver.agents -> devserver.likec4 'author architecture models'
+  devserver.agy -[async]-> agcloud 'Remote Control daemon'
+
+  // automation
+  devserver.devauto -[async]-> devserver.paperclip.routinesPc 'fires webhook only when judgment is needed'
+  devserver.devauto -> devserver.repos 'fetch, ff, prune merged branches/worktrees'
+  devserver.devauto -> github 'gh: PR state, auto-merge approved+green, PR review comments'
+  devserver.devauto -> devserver.repowise 'risk, security scan, impacted-tests'
+  devserver.devauto -[async]-> rakazo.routines 'alert / digest webhook'
+
+  // repos
+  devserver.repos -> devserver.repowise.rwhooks 'commit triggers'
+  devserver.repos -> github 'push / PR'
+  github -> devserver.runner 'CI jobs'
+  devserver.runner -> devserver.toolchain 'build + test'
+  devserver.toolchain -> stores 'publish releases'
+  devserver.repowise.rwui -> tailnet 'tailscale serve HTTPS'
+  devserver.paperclip -> tailnet 'MagicDNS :3100'
+}

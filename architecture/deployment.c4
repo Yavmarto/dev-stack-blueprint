@@ -1,0 +1,37 @@
+deployment {
+  phone = node 'Phone / laptop' {
+    instanceOf owner
+  }
+  rakazoCloud = node 'Rakazo (hosted)' {
+    instanceOf rakazo.chief
+    instanceOf rakazo.statusbot
+    instanceOf rakazo.projectbot
+    instanceOf rakazo.routines
+    teamBox = node 'Team Computer (Debian container)' {
+      instanceOf rakazo.teamComputer
+    }
+  }
+  mac = node 'Always-on Mac (tailnet host)' {
+    launchd = node 'launchd user agents' {
+      instanceOf devserver.devauto
+      instanceOf devserver.runner
+    }
+    pcsrv = node 'Paperclip server :3100' {
+      instanceOf devserver.paperclip
+      instanceOf devserver.agents
+      instanceOf devserver.agy
+    }
+    tools = node 'Developer tools' {
+      instanceOf devserver.repowise
+      instanceOf devserver.likec4
+      instanceOf devserver.toolchain
+      instanceOf devserver.repos
+    }
+  }
+  cloud = node 'Third-party cloud' {
+    instanceOf github
+    instanceOf stores
+    instanceOf llm
+    instanceOf agcloud
+  }
+}
