@@ -87,8 +87,29 @@ model {
         description 'Web UI on 127.0.0.1:7337/7338 behind tailscale serve'
       }
     }
+    graphify = container 'Graphify' {
+      description 'Local tree-sitter knowledge graph for code, docs, schemas and PDFs (CLI, MCP, agent skill)'
+    }
     likec4 = container 'LikeC4' {
       description 'Architecture-as-code: .c4 models -> diagrams, static site, Mermaid/PlantUML/D2/JSON exports'
+    }
+    agentSkills = container 'Agent skills & plugins' {
+      description 'Reusable agent skills and plugins for visualization, lean code and UI/UX design'
+      archify = component 'Archify' {
+        description 'Interactive HTML/SVG architecture, workflow, sequence, data-flow and lifecycle diagrams'
+      }
+      floorplan = component 'Floorplan' {
+        description 'Zoomable plain-English codebase map and health/security checks (127.0.0.1)'
+      }
+      ponytail = component 'Ponytail' {
+        description 'YAGNI 7-rung decision ladder and anti-over-engineering plugin'
+      }
+      impeccable = component 'Impeccable' {
+        description 'Frontend design system (DESIGN.md / PRODUCT.md) and anti-AI-slop skill'
+      }
+      uupm = component 'UI/UX Pro Max (uupm.cc)' {
+        description 'Local searchable UI/UX design intelligence database and accessibility rules'
+      }
     }
     devauto = container 'devauto (launchd automation)' {
       #zeroToken
@@ -129,10 +150,13 @@ model {
   devserver.agents -> devserver.agy 'runs as'
   devserver.agy -> llm 'Gemini models'
   devserver.agy -> devserver.repowise.rwmcp 'MCP tools (code questions first)'
+  devserver.agy -> devserver.graphify 'knowledge graph queries (CLI / MCP)'
+  devserver.agy -> devserver.agentSkills 'loads skills & plugins'
   devserver.agents -> devserver.repos 'edit in worktrees, commit, open PRs'
   devserver.agents -> devserver.paperclip 'comments, status, attachments'
   devserver.agents -> devserver.toolchain 'build, test, screenshots, upload'
   devserver.agents -> devserver.likec4 'author architecture models'
+  devserver.agents -> devserver.agentSkills 'diagrams, codebase maps, YAGNI, UI/UX design'
   devserver.agy -[async]-> agcloud 'Remote Control daemon'
 
   // automation

@@ -1,0 +1,32 @@
+views {
+  view index {
+    title 'Landscape: On-device daily-driver stack'
+    include *
+    autoLayout TopBottom
+  }
+  view workstation of workstation {
+    title 'Daily-driver Mac containers'
+    include *
+    autoLayout TopBottom
+  }
+  view skills of workstation.agentSkills {
+    title 'Agent skills & plugins'
+    include *
+  }
+
+  dynamic view localFlow {
+    title 'Flow: local feature + pre-PR review'
+    developer -> workstation.agentCli 'task in branch or worktree'
+    workstation.agentCli -> workstation.repowise.rwmcp 'understand codebase'
+    workstation.agentCli -> workstation.agentSkills 'apply YAGNI & UI/UX skills'
+    workstation.agentCli -> workstation.repos 'commit (pre-commit hook checks security)'
+    developer -> workstation.localReview 'run pre-PR check'
+    workstation.localReview -> workstation.repowise 'risk + security + impacted tests'
+    workstation.repos -> github 'push + open PR (GitHub-hosted CI)'
+  }
+
+  deployment view deploy {
+    title 'Where everything runs (on-device)'
+    include *
+  }
+}

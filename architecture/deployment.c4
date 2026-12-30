@@ -23,7 +23,9 @@ deployment {
     }
     tools = node 'Developer tools' {
       instanceOf devserver.repowise
+      instanceOf devserver.graphify
       instanceOf devserver.likec4
+      instanceOf devserver.agentSkills
       instanceOf devserver.toolchain
       instanceOf devserver.repos
     }

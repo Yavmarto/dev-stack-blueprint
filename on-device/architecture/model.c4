@@ -1,0 +1,88 @@
+model {
+  developer = actor 'Developer' {
+    description 'Develops directly on their daily-driver Mac via IDE and terminal'
+  }
+
+  github = external 'GitHub' {
+    description 'Repos, PRs, and GitHub-hosted Actions CI'
+  }
+  llm = external 'Model providers' {
+    #ai
+    description 'LLM backends for Antigravity (Gemini), Claude Code, or Codex CLI'
+  }
+
+  workstation = system 'Daily-driver Mac (on-device)' {
+    description 'Normal sleep and battery; zero always-on background daemons'
+
+    agentCli = container 'Local agent CLI' {
+      #ai
+      description 'Interactive Antigravity (agy), Claude Code, or Codex CLI running directly in repo/worktree'
+    }
+    repowise = container 'Repowise' {
+      description 'Codebase intelligence index per repo + workspace; MCP, CLI, git hooks, on-demand web UI :7338'
+      rwmcp = component 'repowise mcp' {
+        description 'get_answer, search_codebase, get_context, get_why, blast radius...'
+      }
+      rwhooks = component 'git hooks' {
+        description 'post-commit index sync; pre-commit security check (blocks high+)'
+      }
+      rwui = component 'repowise serve (on demand)' {
+        description 'Local web UI on 127.0.0.1:7337/7338 started only when needed'
+      }
+    }
+    graphify = container 'Graphify' {
+      description 'Local tree-sitter knowledge graph for code, docs, schemas and PDFs (CLI, MCP, agent skill)'
+    }
+    likec4 = container 'LikeC4' {
+      description 'Architecture-as-code: .c4 models -> diagrams, static site, Mermaid/PlantUML/D2/JSON exports'
+    }
+    agentSkills = container 'Agent skills & plugins' {
+      description 'Reusable local skills and plugins for visualization, lean code and UI/UX design'
+      archify = component 'Archify' {
+        description 'Interactive HTML/SVG architecture, workflow, sequence, data-flow and lifecycle diagrams'
+      }
+      floorplan = component 'Floorplan' {
+        description 'Zoomable plain-English codebase map and health/security checks (127.0.0.1)'
+      }
+      ponytail = component 'Ponytail' {
+        description 'YAGNI 7-rung decision ladder and anti-over-engineering plugin'
+      }
+      impeccable = component 'Impeccable' {
+        description 'Frontend design system (DESIGN.md / PRODUCT.md) and anti-AI-slop skill'
+      }
+      uupm = component 'UI/UX Pro Max (uupm.cc)' {
+        description 'Local searchable UI/UX design intelligence database and accessibility rules'
+      }
+    }
+    localReview = container 'local-review.sh' {
+      #zeroToken
+      description 'On-demand pre-PR check: repowise risk/security/tests, YAGNI scope flags, gitleaks'
+    }
+    repos = store 'Project repos + worktrees' {
+      description 'Local git repos; optional per-task worktrees off dev'
+    }
+    toolchain = container 'Local build toolchain' {
+      description 'Language toolchains, gh, gitleaks, trivy'
+    }
+  }
+
+  developer -> workstation.agentCli 'interactive coding sessions'
+  developer -> workstation.localReview 'runs pre-PR review on demand'
+  developer -> workstation.repowise.rwui 'opens 127.0.0.1:7338 on demand'
+  developer -> workstation.likec4 'likec4 serve / validate'
+
+  workstation.agentCli -> llm 'model calls'
+  workstation.agentCli -> workstation.repowise.rwmcp 'MCP tools (code questions first)'
+  workstation.agentCli -> workstation.graphify 'knowledge graph queries (CLI / MCP)'
+  workstation.agentCli -> workstation.agentSkills 'diagrams, codebase maps, YAGNI, UI/UX design'
+  workstation.agentCli -> workstation.likec4 'author architecture models'
+  workstation.agentCli -> workstation.repos 'edit in branch/worktree, commit'
+  workstation.agentCli -> workstation.toolchain 'build, test, lint'
+
+  workstation.localReview -> workstation.repowise 'risk, security check, impacted-tests'
+  workstation.localReview -> workstation.repos 'diff & YAGNI scope check'
+  workstation.localReview -> workstation.toolchain 'gitleaks scan'
+
+  workstation.repos -> workstation.repowise.rwhooks 'commit triggers'
+  workstation.repos -> github 'push / PR'
+}

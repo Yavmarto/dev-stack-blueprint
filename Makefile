@@ -1,12 +1,14 @@
 SHELL := /bin/bash
 -include config/stack.env
 export
-.PHONY: check diagrams serve mermaid inventory sync-automation secrets
+.PHONY: check diagrams diagrams-on-device serve mermaid inventory sync-automation secrets
 check: diagrams secrets personal
 	@python3 -c "import ast,glob;[ast.parse(open(f).read(),f) for f in glob.glob('scripts/**/*.py',recursive=True)];print('python ok')"
-	@for f in scripts/**/*.sh scripts/automation/bin/*.sh; do [ -f $$f ] && bash -n $$f; done; echo "shell ok"
+	@for f in scripts/**/*.sh scripts/automation/bin/*.sh on-device/scripts/*.sh; do [ -f $$f ] && bash -n $$f; done; echo "shell ok"
 diagrams:
 	cd architecture && likec4 validate . && likec4 export png -o export .
+diagrams-on-device:
+	cd on-device/architecture && likec4 validate . && likec4 export png -o export .
 mermaid:
 	cd architecture && likec4 gen mermaid -o export/mermaid .
 serve:

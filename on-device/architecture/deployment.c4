@@ -1,0 +1,17 @@
+deployment {
+  laptop = node 'Daily-driver Mac (localhost only)' {
+    instanceOf developer
+    instanceOf workstation.agentCli
+    instanceOf workstation.repowise
+    instanceOf workstation.graphify
+    instanceOf workstation.likec4
+    instanceOf workstation.agentSkills
+    instanceOf workstation.localReview
+    instanceOf workstation.toolchain
+    instanceOf workstation.repos
+  }
+  cloud = node 'Cloud services' {
+    instanceOf github
+    instanceOf llm
+  }
+}

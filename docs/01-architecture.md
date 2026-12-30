@@ -17,8 +17,9 @@ Paperclip routine webhook when an agent must think. Everything talks over a **Ta
 | Front door | Rakazo bots (Chief, Status, per-project, helpers) | Status, delegation, release orchestration, alerts | Claude, only on chat / change |
 | Orchestration | Paperclip AI (:3100, embedded Postgres) | Companies → projects → issues → agents; heartbeats, routines, webhooks | – |
 | Workers | Paperclip agents via Antigravity CLI (`agy`) | Do repo work in worktrees, open PRs, build, upload | Gemini, per heartbeat |
-| Knowledge | Repowise | Codebase index; MCP for agents, CLI for bots/scripts, hooks, PR risk + security | ~0 (no LLM needed) |
-| Design | LikeC4 | Architecture-as-code + exports | 0 |
+| Knowledge | Repowise + Graphify | Codebase index (MCP/CLI/hooks/PR risk) + local tree-sitter knowledge graph (code, docs, schemas, PDFs) | ~0 (no LLM needed) |
+| Design & Visualization | LikeC4 + Archify + Floorplan | Architecture-as-code (`.c4`), interactive HTML/SVG diagrams, zoomable plain-English codebase maps | 0 / per run |
+| Agent skills & plugins | Ponytail, Impeccable, UI/UX Pro Max (`uupm.cc`) | YAGNI decision ladder; frontend design systems, anti-AI-slop rules & searchable UI/UX guidelines | 0 (prompt/local DB) |
 | Automation | devauto (launchd) + GitHub Actions self-hosted runner | Deterministic gates, CI, builds, scans | 0 |
 | Network | Tailscale (MagicDNS, `tailscale serve`) | Private reachability + HTTPS | – |
 
@@ -35,7 +36,9 @@ Paperclip routine webhook when an agent must think. Everything talks over a **Ta
 - **Repos → Repowise**: `post-commit` hook queues an index sync; `pre-commit` hook blocks commits that add high+ findings.
 - **devauto → GitHub/Repowise/Paperclip**: PR review comment + review issue; auto-merge approved+green; webhook gates.
 - **devauto → Rakazo**: inbound routine webhook for instant alerts / digests (secrets in `$DEVAUTO_ROOT/secrets/*.json`).
-- **Agents → LikeC4**: agents author `architecture/*.c4` in project repos; `likec4 validate` + exports in CI/Make.
+- **Agents → LikeC4 / Archify / Floorplan**: agents author `architecture/*.c4` in project repos (`likec4 validate` + exports in CI/Make), generate interactive HTML/SVG architecture/flow diagrams with **Archify**, and produce zoomable plain-English codebase maps + health checks with **Floorplan**.
+- **Agents → Graphify**: local `tree-sitter` knowledge graph (`graphify query|path|explain` or MCP) for structural + multimodal repo traversal alongside Repowise.
+- **Agents → Ponytail / Impeccable / UI/UX Pro Max**: agent skills and plugins enforcing minimal YAGNI code (**Ponytail**) and structured, accessible frontend/UI design (**Impeccable** and **UI/UX Pro Max**).
 - **Owner → agy Remote Control**: `agy remote-control start` registers the Mac at antigravity.google.com.
 
 ## Flows (dynamic views)

@@ -6,7 +6,7 @@ Nothing here deletes code automatically; it makes extra code visible and asks a 
 | Layer | Mechanism | Where |
 |---|---|---|
 | Planning | PM writes small issues with acceptance criteria **and non-goals** | PM agent instructions (role extra) |
-| Writing | Every agent gets the YAGNI block: build only what the issue asks, reuse first, delete before adding, justify new deps, split PRs > ~400 lines | `templates/agents/yagni.md`, applied by `scripts/automation/bin/yagni_agents.py --apply` (idempotent, between markers) |
+| Writing | Every agent gets the YAGNI block + **Ponytail** skill/plugin ([dietrichgebert/ponytail](https://github.com/dietrichgebert/ponytail)): 7-rung decision ladder (skip → reuse → stdlib → native platform → installed dep → one-liner → minimum code), justify new deps, split PRs > ~400 lines | `templates/agents/yagni.md` (`yagni_agents.py --apply`), plus Ponytail (`lite`/`full`/`ultra` levels, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`) |
 | Review | PR review adds a **Scope (YAGNI)** section: net lines, new files, manifest/dependency changes (generated/lock/dist/export files excluded). Any flag forces the **CTO** (not QA) as reviewer and asks "is all of this required by the issue?" | `devauto_review.py` (`scope()`), thresholds `DEVAUTO_SCOPE_LINES=400`, `DEVAUTO_SCOPE_NEW_FILES=10` |
 | Trend | Weekly audit records net growth per repo on `dev` (7 days) and alerts the owner only on big jumps | `devauto.py weekly-audit` → `state/code-growth.json`, `DEVAUTO_GROWTH_NET_LINES=5000` |
 

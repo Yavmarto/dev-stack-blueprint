@@ -15,4 +15,5 @@ Values you create along the way go into `config/stack.env`.
 | 06 | rakazo-bots | Chief / Status / Project bots with instructions + Paperclip access |
 | 07 | add-project | Onboard a new repo/project into all of the above |
 | 08 | yagni-guardrails | Agents told to build only what's needed; PR scope flags; weekly growth alert |
+| 09 | agent-skills | Graphify, Archify, Floorplan, Ponytail, Impeccable, and UI/UX Pro Max (`uupm.cc`) |
 | 90 | update-blueprint | Refresh this repo from the live machine |

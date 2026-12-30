@@ -8,7 +8,7 @@ echo "# Inventory snapshot — $(date '+%F %H:%M %Z')"
 echo; echo "## Host"
 echo "- macOS $(sw_vers -productVersion 2>/dev/null), $(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824 )) GB RAM, $(uname -m)"
 echo; echo "## Tool versions"
-for t in "node -v" "python3 --version" "repowise --version" "likec4 --version" "agy --version" "claude --version" "codex --version" "paperclipai --version" "gh --version" "gitleaks version" "trivy --version"; do
+for t in "node -v" "python3 --version" "repowise --version" "graphify --version" "likec4 --version" "uipro --version" "agy --version" "claude --version" "codex --version" "paperclipai --version" "gh --version" "gitleaks version" "trivy --version"; do
   echo "- \`${t%% *}\`: $(v $t | cut -c1-90)"; done
 echo; echo "## launchd user agents"
 ls ~/Library/LaunchAgents 2>/dev/null | sed 's/^/- /'

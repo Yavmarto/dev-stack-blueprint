@@ -49,11 +49,48 @@
 - Hosted Pro adds push-triggered re-index, GitHub PR bot, CVE/secret scanning dashboards — replicated locally here by
   hooks + devauto `pr-review` + `advisory`.
 
+## Graphify
+- Source: [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify). Local `tree-sitter` knowledge-graph engine
+  that parses source code alongside docs, SQL schemas, configs, and PDFs into a queryable AST + semantic graph.
+- Install: `uv tool install graphifyy` (or `uv tool install "graphifyy[all]"`), then `graphify install` to register skills,
+  instructions, and hooks with coding agents (Claude Code, Codex, Cursor, etc.).
+- Usage: CLI (`graphify query`, `graphify path`, `graphify explain`), agent skill (`/graphify`), or MCP server. Complements
+  Repowise when repos mix code with docs/schemas/PDFs or need graph-path traversal.
+
 ## LikeC4
 - `npm i -g likec4`. `likec4 validate`, `likec4 serve`, `likec4 build` (static site), `likec4 export png`,
   `likec4 gen mermaid|plantuml|d2|model` (JSON).
 - Convention per repo: `architecture/` with `spec.c4`, `model.c4`, `deployment.c4`, `views.c4`, optional ontology
   (`ontology.ttl`), `export/`, and a `make arch` target.
+
+## Archify
+- Source: [tt-a1i/archify](https://github.com/tt-a1i/archify). AI agent skill that compiles codebases, designs, or plans via
+  a validated typed-JSON IR into self-contained interactive HTML/SVG diagrams (architecture, workflow, sequence, data-flow,
+  lifecycle) with pan/zoom, theme toggle, upstream/downstream tracing, and PNG/SVG/WebM export.
+- Install: `npx skills add tt-a1i/archify -g`. Complements LikeC4 for ad-hoc or presentation-grade interactive diagrams.
+
+## Floorplan
+- Source: [haydenschmitty/floorplan](https://github.com/haydenschmitty/floorplan). Plugin for Claude Code and Codex (Node.js
+  18+) that scans a codebase and serves a zoomable, plain-English visual map (`floorplan/index.html` on `127.0.0.1`), tracing
+  frontend-to-backend requests across repos and running built-in health/security checks (exposed secrets, unsecured endpoints,
+  unused files).
+- Install (Claude Code): `claude plugin marketplace add haydenschmitty/floorplan && claude plugin install floorplan@floorplan`.
+  For Codex: **Plugins → Add a marketplace → `haydenschmitty/floorplan`**.
+
+## Agent skills & plugins (YAGNI & UI/UX)
+- **Ponytail** ([dietrichgebert/ponytail](https://github.com/dietrichgebert/ponytail)): "lazy senior developer" skill/plugin
+  enforcing a 7-rung decision ladder (skip → reuse → stdlib → native platform → installed dep → one-liner → minimum code) with
+  intensity levels (`lite`/`full`/`ultra`/`off`) and `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`.
+  Install via skills CLI (`npx skills add DietrichGebert/ponytail --skill ponytail`) or plugin marketplace
+  (`DietrichGebert/ponytail` → `ponytail@ponytail`). See `docs/07-yagni.md`.
+- **Impeccable** ([impeccable.style](https://impeccable.style/)): frontend design skill and workflow that initializes
+  `DESIGN.md` / `PRODUCT.md`, enforces anti-"AI slop" and mode-based design rules (Persuade, Operate, Read, Experience), and
+  adds steering commands (`/impeccable init`, `polish`, `audit`, `critique`, `bolder`, `typeset`). Install:
+  `npx impeccable install`.
+- **UI/UX Pro Max** ([uupm.cc](https://www.uupm.cc/), [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)):
+  local searchable design intelligence database & agent skill (UI styles, palettes, font pairings, WCAG accessibility and
+  responsive UX rules across React, Next.js, Vue, Svelte, Tailwind, shadcn/ui, SwiftUI, React Native, Flutter). Install:
+  `npm install -g ui-ux-pro-max-cli`, then `uipro init --ai <claude|cursor|windsurf|copilot|all> [--global]`.
 
 ## devauto (zero-token automation)
 - `scripts/automation/` (deploy to `$DEVAUTO_ROOT`, default `~/dev-automation`). Python 3.9 stdlib only.
