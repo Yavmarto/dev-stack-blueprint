@@ -12,8 +12,8 @@ Install the lean-code and frontend design skills on this Mac:
 3. **UI/UX Pro Max** (`https://www.uupm.cc/`, `nextlevelbuilder/ui-ux-pro-max-skill`):
    - `npm install -g ui-ux-pro-max-cli`, report `uipro --version`.
    - Initialize globally: `uipro init --ai all --global` (or narrow with `--ai claude|cursor|windsurf|copilot`).
-4. **YAGNI baseline**:
-   - Keep `templates/agents/yagni.md` handy to append to each project's `AGENTS.md` (prompt `04-add-project.md`).
-   - Verify `bash on-device/scripts/local-review.sh --help` works as your on-demand pre-PR check.
+4. **PR scope check**:
+   - Ponytail already covers code-level YAGNI; you don't need to duplicate `templates/agents/yagni.md` into `AGENTS.md` on a daily driver.
+   - Verify `bash on-device/scripts/local-review.sh --help` works for on-demand PR scope (~400 lines / 10 new files / manifest changes), Repowise risk/security, and gitleaks checks.
 
 Report installed versions/locations in one line each.

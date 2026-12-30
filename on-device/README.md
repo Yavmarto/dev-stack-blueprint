@@ -14,7 +14,7 @@ You keep the full **knowledge, visualization, YAGNI, and UI/UX agent toolchain**
 | Agent runtime | `agy` / `claude` / `codex` via Paperclip adapters | **Antigravity (`agy`)**, **Claude Code**, or **Codex CLI** interactively |
 | Knowledge | Repowise (launchd UI + `tailscale serve`) + Graphify | **Repowise** (MCP + CLI + git hooks; UI on demand) + **Graphify** |
 | Visualization | LikeC4 + Archify + Floorplan | **LikeC4** + **Archify** + **Floorplan** (all local on `127.0.0.1`) |
-| Skills & YAGNI | Paperclip `yagni_agents.py` + Ponytail + Impeccable + UI/UX Pro Max | **`AGENTS.md` YAGNI block** + **Ponytail** + **Impeccable** + **UI/UX Pro Max (`uupm.cc`)** |
+| Skills & YAGNI | Paperclip `yagni_agents.py` (workflow/roles) + Ponytail + Impeccable + UI/UX Pro Max | **Ponytail** (code-level YAGNI) + `local-review.sh` (PR scope) + **Impeccable** + **UI/UX Pro Max (`uupm.cc`)** |
 | Automation & CI | `devauto` (launchd jobs) + self-hosted Actions runner | **Git hooks** + on-demand `on-device/scripts/local-review.sh` + GitHub-hosted CI |
 | Network | Tailscale tailnet + MagicDNS + `tailscale serve` | **Localhost only (`127.0.0.1`)** (Tailscale optional) |
 
